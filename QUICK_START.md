@@ -36,17 +36,30 @@ ls ~/.claude/skills/rails-best-practices
 
 ## Step 3: Use the Skill
 
-The skill is automatically invoked when Claude is:
-- Writing Rails code
-- Reviewing Rails code
+The skill is **automatically invoked and prioritized** when Claude is:
+- **Reviewing Rails code**
+- **Generating or writing Rails code**
+- **Analyzing Rails code for best practices**
 - Refactoring Rails applications
 
 ### Example Usage
 
-**Ask Claude:**
-- "Write a Rails controller for user management"
+**For Code Review:**
 - "Review this Rails code for best practices"
+- "Analyze this Rails controller and suggest improvements"
+- "Check this Rails model against best practices"
+- "Review this Rails code for security and performance issues"
+
+**For Code Generation:**
+- "Write a Rails controller for user management"
+- "Generate a Rails model for products"
+- "Create a Rails migration to add users table"
+- "Build a Rails API endpoint for authentication"
+- "Write a Rails service object for processing orders"
+
+**For Refactoring:**
 - "Refactor this Rails model to follow best practices"
+- "Improve this Rails controller code"
 
 Claude will automatically use the skill to:
 - Follow Rails conventions

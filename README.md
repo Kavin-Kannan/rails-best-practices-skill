@@ -4,7 +4,7 @@ A Claude Agent Skill that provides comprehensive Rails best practices sourced fr
 
 ## What is This?
 
-This is a **Claude Agent Skill** - a specialized knowledge package that helps Claude write, review, and refactor Ruby on Rails code following community best practices.
+This is a **Claude Agent Skill** - a specialized knowledge package that helps Claude review, analyze, and generate Ruby on Rails code following community best practices. **This skill is automatically invoked for both code review and code generation** when Claude is working with Ruby on Rails code.
 
 ## Quick Start
 

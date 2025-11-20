@@ -1,21 +1,26 @@
 # Rails Best Practices Skill
 
-A comprehensive skill that helps Claude follow Rails best practices when writing, reviewing, or refactoring Ruby on Rails code.
+A comprehensive skill that helps Claude review, analyze, and generate Ruby on Rails code according to established best practices.
 
 ## Purpose
 
-This skill provides Claude with expert knowledge of Rails best practices sourced from [rails-bestpractices.com](https://rails-bestpractices.com/). When enabled, Claude will:
+This skill provides Claude with expert knowledge of Rails best practices sourced from [rails-bestpractices.com](https://rails-bestpractices.com/). **This skill is automatically invoked for both code review and code generation** - when enabled, Claude will:
 
-- Follow Rails best practices when generating code
-- Review code against established Rails conventions
-- Suggest improvements based on Rails community standards
-- Avoid common Rails anti-patterns
+- **Review code against established Rails conventions**
+- **Generate code following Rails best practices**
+- **Identify Rails anti-patterns and suggest improvements**
+- **Flag security vulnerabilities and performance issues**
+- **Ensure code follows Rails community standards**
+- **Provide detailed code review feedback with specific recommendations**
+- **Apply best practices automatically when writing new Rails code**
 
 ## When to Use
 
-This skill is automatically invoked when Claude is:
-- Writing Ruby on Rails code
-- Reviewing Rails code
+This skill is **automatically invoked and prioritized** when Claude is:
+- **Reviewing Ruby on Rails code**
+- **Generating or writing Ruby on Rails code**
+- **Analyzing Rails code for best practices**
+- **Performing code reviews on Rails applications**
 - Refactoring Rails applications
 - Debugging Rails issues
 - Explaining Rails concepts
@@ -79,19 +84,28 @@ This skill includes:
 
 ## Usage Examples
 
+### Code Review
+When reviewing Rails code, Claude will:
+- **Comprehensively analyze code against Rails best practices**
+- **Identify N+1 query problems and suggest optimizations**
+- **Flag params hash modifications and security issues**
+- **Suggest eager loading opportunities**
+- **Recommend security improvements**
+- **Check for proper error handling patterns**
+- **Verify adherence to Rails conventions**
+- **Provide actionable feedback with code examples**
+
 ### Code Generation
 When generating Rails code, Claude will automatically:
-- Use `Time.zone.now` instead of `Time.now`
-- Check `save` return values
-- Avoid `default_scope`
-- Use strong parameters in controllers
-
-### Code Review
-When reviewing code, Claude will:
-- Identify N+1 query problems
-- Flag params hash modifications
-- Suggest eager loading opportunities
-- Recommend security improvements
+- **Follow Rails best practices from the start**
+- **Use `Time.zone.now` instead of `Time.now`**
+- **Check `save` return values or use `save!`**
+- **Avoid `default_scope` anti-patterns**
+- **Use strong parameters in controllers**
+- **Prevent N+1 queries with proper eager loading**
+- **Apply proper error handling patterns**
+- **Follow Rails naming conventions and structure**
+- **Implement security best practices**
 
 ### Refactoring
 When refactoring, Claude will:

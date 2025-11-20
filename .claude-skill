@@ -1,0 +1,13 @@
+{
+  "name": "rails-best-practices",
+  "version": "1.0.0",
+  "description": "Comprehensive Rails best practices skill for Claude",
+  "author": "Your Name",
+  "repository": "https://github.com/yourusername/rails-best-practices-skill",
+  "categories": ["coding", "rails", "ruby", "best-practices"],
+  "tags": ["rails", "ruby", "best-practices", "code-review", "refactoring"],
+  "requires": {
+    "claude": ">=3.5"
+  }
+}
+

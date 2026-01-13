@@ -11,44 +11,30 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
-By passing the required data in as locals you create self-documenting requirements for each view
-partial. It also helps to see where else it is rendered and what locals are required.
+In partial view, we can use the instance variable directly, but it may be confused and make it hard to reuse anywhere, because we don't know exactly which instance variable can be used, so use the local variable in partial with explicitly assignment.
 
-Bad Smell
----------
+## Why
 
-    class PostsController < ApplicationController
-      def show
+In this example, the partial sidebar can use the instance variable @post, but we can't know what's the instance variable @post without checking the controller codes. Let's use the local variable instead.
+
+<%= render :partial => "sidebar", :locals => { :post => @post } %>
+
+## Bad Example
+
+```erb
+def show
         @post = Post.find(params[:id])
       end
     end
 
     <%= render :partial => "sidebar" %>
-
-In this example, the partial sidebar can use the instance variable @post, but we can't know what's the instance variable @post without checking the controller codes. Let's use the local variable instead.
-
-Refactor
---------
-
-    <%= render :partial => "sidebar", :locals => { :post => @post } %>
-
-or
-
-    <%= render "sidebar", :post => @post %>
-
-Now we can use the local variable post in partial, it is much simpler.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
+```
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+```erb
+<%= render "sidebar", :post => @post %>
+```
 
 ## Related Practices
 

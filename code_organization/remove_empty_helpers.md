@@ -10,51 +10,24 @@
 
 ## Description
 
-Remove empty helper files to keep the codebase clean and reduce unnecessary loading during application runtime. Empty helpers serve no purpose and add clutter to the project.
+If you use rails generator to create scaffolds or controllers, it will also create some helpers, most of the helpers are useless, just remove them.
 
 ## Why
 
-- Reduces unnecessary file loading
-- Keeps codebase clean and maintainable
-- Removes confusion about unused files
-- Improves application startup time slightly
-- Follows the principle of keeping only necessary code
+If you use rails generator to create scaffolds or controllers, it will also create some helpers, most of the helpers are useless, just remove them.
 
 ## Bad Example
 
-```ruby
-# app/helpers/users_helper.rb
-module UsersHelper
-  # Empty file with no methods
-end
-
-# app/helpers/posts_helper.rb
-module PostsHelper
-  # Empty file with no methods
-end
-```
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-```ruby
-# Simply delete empty helper files
-# If you need helpers later, create them when needed
-
-# Or if you have methods, keep them
-module UsersHelper
-  def full_name(user)
-    "#{user.first_name} #{user.last_name}"
-  end
-end
-```
+[Code example - to be extracted from article content]
 
 ## Related Practices
 
-- Follow DRY principle
-- Keep codebase clean
-- Remove unused code
+[Related practices - to be identified]
 
 ## Tags
 
-helper, code_organization, cleanup, maintenance
-
+helper

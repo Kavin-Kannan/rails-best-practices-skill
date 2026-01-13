@@ -10,89 +10,68 @@
 
 ## Description
 
-Sometimes you will build a complex model with params, current_user, and other logic in the controller, but this makes your controller too big. You should move this complex creation logic into the model with a factory method (class method) that encapsulates all the creation logic.
+Sometimes you will build a complex model with params, current_user and other logics in controller, but it makes your controller too big, you should move them into model with a factory method
 
 ## Why
 
-- Keeps controllers thin and focused
-- Encapsulates complex creation logic in one place
-- Makes the code more testable
-- Reusable across different controllers
-- Follows the Single Responsibility Principle
+The logic to create an invoice is too complex, it makes InvoicesController a bit difficult to read. And the controller should not know too much things about how to create a model, we should move the the logic of creating an invoice into the Invoice model.
+
+class Invoice < ActiveRecord::Base
+      def self.new_by_user(params, user)
+        invoice = self.new(params)
+        invoice.address = user.address
+        invoice.phone = user.phone
+        invoice.vip = (invoice.amount > 1000)
 
 ## Bad Example
 
 ```ruby
-# Bad - complex creation in controller
-class OrdersController < ApplicationController
-  def create
-    @order = Order.new(order_params)
-    @order.user = current_user
-    @order.status = 'pending'
-    @order.order_number = generate_order_number
-    @order.total = calculate_total(order_params[:items])
-    @order.apply_discount(current_user.discount_code) if current_user.discount_code
-    @order.set_shipping_address(current_user.default_address)
-    
-    if @order.save
-      OrderMailer.confirmation(@order).deliver_now
-      redirect_to @order
-    else
-      render :new
+def create
+        @invoice = Invoice.new(params[:invoice])
+        @invoice.address = current_user.address
+        @invoice.phone = current_user.phone
+        @invoice.vip = (@invoice.amount > 1000)
+
+        if Time.now.day > 15
+          @invoice.delivery_time = Time.now + 2.month
+        else
+          @invoice.delivery_time = Time.now + 1.month
+        end
+
+        @invoice.save
+      end
     end
-  end
-end
 ```
 
 ## Good Example
 
 ```ruby
-# Good - use factory method
-class Order < ApplicationRecord
-  belongs_to :user
-  
-  def self.create_from_params(params, user)
-    order = new(params)
-    order.user = user
-    order.status = 'pending'
-    order.order_number = generate_order_number
-    order.total = calculate_total(params[:items])
-    order.apply_discount(user.discount_code) if user.discount_code
-    order.set_shipping_address(user.default_address)
-    
-    if order.save
-      OrderMailer.confirmation(order).deliver_now
-    end
-    
-    order
-  end
-  
-  private
-  
-  def self.generate_order_number
-    "ORD-#{Time.current.strftime('%Y%m%d')}-#{SecureRandom.hex(4).upcase}"
-  end
-end
+def self.new_by_user(params, user)
+        invoice = self.new(params)
+        invoice.address = user.address
+        invoice.phone = user.phone
+        invoice.vip = (invoice.amount > 1000)
 
-class OrdersController < ApplicationController
-  def create
-    @order = Order.create_from_params(order_params, current_user)
-    if @order.persisted?
-      redirect_to @order
-    else
-      render :new
+        if Time.now.day > 15
+          invoice.delivery_time = Time.now + 2.month
+        else
+          invoice.delivery_time = Time.now + 1.month
+        end
+      end
     end
-  end
-end
+
+    class InvoicesController < ApplicationController
+      def create
+        @invoice = Invoice.new_by_user(params[:invoice], current_user)
+        @invoice.save
+      end
+    end
 ```
 
 ## Related Practices
 
-- Move model logic into the model
-- Keep controllers thin
-- Use model callbacks
+[Related practices - to be identified]
 
 ## Tags
 
-controller, model, factory_method, design_pattern
-
+controller, model

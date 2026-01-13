@@ -11,36 +11,19 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
-development: &sqlite
-      adapter: sqlite3
-      database: db/development.sqlite3
-      pool: 5
-      timeout: 5000
-    test:
-      <<: *sqlite
-      database: db/test.sqlite3
-    staging: &mysql
-      adapter: mysql
-      encoding: utf8
-      socket: /tmp/mysql.sock
-      username: admin
-      password: password
-      database: staging
-    production:
-      <<: *mysql
-      database: production
+Use YAML's anchor and reference syntax to DRY up your database.yml file.
 
 ## Why
 
-[Reasons and benefits - to be extracted from article content]
+Use YAML's anchor and reference syntax to DRY up your database.yml file.
 
 ## Bad Example
 
-[Bad example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Related Practices
 

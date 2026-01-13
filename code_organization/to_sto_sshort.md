@@ -11,27 +11,19 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
-def display_name
-        "#{first_name} #{last_name}"...
-    end
-
-to
-
-    def to_s
-         "#{first_name} #{last_name}"...
-    end
+override the to_s to make the method sensible  instead of "display_name", "format_name"..
 
 ## Why
 
-[Reasons and benefits - to be extracted from article content]
+override the to_s to make the method sensible  instead of "display_name", "format_name"..
 
 ## Bad Example
 
-[Bad example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Related Practices
 

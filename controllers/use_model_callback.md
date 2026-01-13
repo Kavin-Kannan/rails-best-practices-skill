@@ -11,10 +11,20 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+Use model callback can avoid writing some logic codes in controller before or after creating, updating and destroying a model.
 
-    <% form_for @post do |f| %>
-      <%= f.text_field :content %>
+## Why
+
+In this example, if user clicks the checkbox auto_tagging, we will generate tags according to the content of post, then assign the tags to the post before saving the post. We can move the tags assignment codes into the model by using model callback.
+
+class Post < ActiveRecord::Base
+      attr_accessor :auto_tagging
+      before_save :generate_tagging
+
+## Bad Example
+
+```erb
+<%= f.text_field :content %>
       <%= check_box_tag 'auto_tagging' %>
     <% end %>
 
@@ -31,14 +41,12 @@ is a fact about Rails behavior and community knowledge.
         @post.save
       end
     end
+```
 
-In this example, if user clicks the checkbox auto_tagging, we will generate tags according to the content of post, then assign the tags to the post before saving the post. We can move the tags assignment codes into the model by using model callback.
+## Good Example
 
-Refactor
---------
-
-    class Post < ActiveRecord::Base
-      attr_accessor :auto_tagging
+```erb
+attr_accessor :auto_tagging
       before_save :generate_tagging
 
       private
@@ -59,20 +67,7 @@ Refactor
         @post.save
       end
     end
-
-As you see, we create a before_save callback generate_tagging in Post model, it generates and assigns tags if user clicks the auto_tagging checkbox. Then PostsController has no needs to take care of the model logic.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

@@ -11,19 +11,19 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
-For example, imagine you have a migration that just update column information for all users.
+Use say_with_time and say in migrations will produce a more readable output in migrations. And if use correctly it could be a helpful friend when something goes wrong because normally it is stored in the deploy log
 
 ## Why
 
-[Reasons and benefits - to be extracted from article content]
+Use say_with_time and say in migrations will produce a more readable output in migrations. And if use correctly it could be a helpful friend when something goes wrong because normally it is stored in the deploy log
 
 ## Bad Example
 
-[Bad example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Related Practices
 

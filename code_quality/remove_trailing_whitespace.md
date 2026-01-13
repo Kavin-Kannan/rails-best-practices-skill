@@ -10,76 +10,27 @@
 
 ## Description
 
-Remove trailing whitespace from your code. Configure your text editor or IDE to automatically remove trailing whitespace upon saving files. This maintains clean code and prevents unnecessary changes in version control.
+Trailing whitespace always makes noises in version control system, it is meaningless. We should remove trailing whitespace to avoid annoying other team members.
 
 ## Why
 
-- Keeps code clean and consistent
-- Prevents unnecessary diff noise in version control
-- Follows Rails style guide
-- Makes code reviews easier
-- Prevents potential issues with some tools
+I can't remember how many times the trailing whitespace makes noises in my git commits, like
+
+the trailing whitespace makes no sense and it always annoys other team members.
 
 ## Bad Example
 
-```ruby
-# Bad - has trailing whitespace
-class User < ApplicationRecord
-  validates :email, presence: true    
-  validates :name, presence: true   
-  
-  def full_name
-    "#{first_name} #{last_name}"   
-  end
-end
-```
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-```ruby
-# Good - no trailing whitespace
-class User < ApplicationRecord
-  validates :email, presence: true
-  validates :name, presence: true
-
-  def full_name
-    "#{first_name} #{last_name}"
-  end
-end
-```
-
-## Configuration
-
-### For VS Code / Cursor
-Add to settings.json:
-```json
-{
-  "files.trimTrailingWhitespace": true,
-  "files.insertFinalNewline": true
-}
-```
-
-### For Vim
-Add to .vimrc:
-```vim
-autocmd BufWritePre * :%s/\s\+$//e
-```
-
-### For Sublime Text
-Add to Preferences > Settings:
-```json
-{
-  "trim_trailing_white_space_on_save": true
-}
-```
+[Code example - to be extracted from article content]
 
 ## Related Practices
 
-- Follow Rails conventions
-- Maintain code quality
-- Use consistent formatting
+- http://lh5.ggpht.com/_qSmJ0dW70FE/TPfBQjvbHQI/AAAAAAAAAWA/U7BUO-LzHwU/git%20diff.png
+  [2]: https://github.com/glennr/uber-glory-tmbundle
 
 ## Tags
 
-code_quality, formatting, whitespace, maintenance
-
+whitespace, version control

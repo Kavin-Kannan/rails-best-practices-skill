@@ -10,84 +10,59 @@
 
 ## Description
 
-Do not assign the model's attributes directly in the controller. Add model virtual attributes (attributes that don't correspond to database columns) to move the assignment logic to the model. This keeps controllers clean and encapsulates attribute handling logic.
+Do not assign the model's attributes directly in controller. Add model virtual attribute to move the assignment to model.
 
 ## Why
 
-- Keeps controllers thin
-- Encapsulates attribute assignment logic in the model
-- Makes the code more maintainable and testable
-- Allows for validation and transformation of virtual attributes
-- Follows the principle of moving logic to models
+In this example, the user form contains a full_name attribute, but we want to save the first_name and last_name in table, so we assign the first_name an last_name for @user object in controller by splitting the full_name.
+
+But assigning attributes for model is not the job of controller, you should let model to handle this by adding virtual attribute.
 
 ## Bad Example
 
-```ruby
-# Bad - direct attribute assignment in controller
-class UsersController < ApplicationController
-  def create
-    @user = User.new(user_params)
-    @user.full_name = "#{params[:user][:first_name]} #{params[:user][:last_name]}"
-    @user.display_name = params[:user][:username] || params[:user][:email]
-    
-    if @user.save
-      redirect_to @user
-    else
-      render :new
+```erb
+<%= text_field_tag :full_name %>
+    <% end %>
+
+    class UsersController < ApplicationController
+      def create
+        @user = User.new(params[:user])
+        @user.first_name = params([:full_name]).split(' ', 2).first
+        @user.last_name = params([:full_name]).split(' ', 2).last
+        @user.save
+      end
     end
-  end
-end
 ```
 
 ## Good Example
 
-```ruby
-# Good - use virtual attributes
-class User < ApplicationRecord
-  attr_accessor :first_name, :last_name, :username
-  
-  before_save :set_full_name, :set_display_name
-  
-  def full_name
-    "#{first_name} #{last_name}".strip
-  end
-  
-  private
-  
-  def set_full_name
-    self.name = full_name if first_name.present? || last_name.present?
-  end
-  
-  def set_display_name
-    self.display_name = username.presence || email
-  end
-end
+```erb
+def full_name
+        [first_name, last_name].join(' ')
+      end
 
-class UsersController < ApplicationController
-  def create
-    @user = User.new(user_params)
-    if @user.save
-      redirect_to @user
-    else
-      render :new
+      def full_name=(name)
+        split = name.split(' ', 2)
+        self.first_name = split.first
+        self.last_name = split.last
+      end
     end
-  end
-  
-  private
-  
-  def user_params
-    params.require(:user).permit(:first_name, :last_name, :username, :email)
-  end
-end
+
+    <% form_for @user do |f| %>
+      <%= f.text_field :full_name %>
+    <% end %>
+
+    class UsersController < ApplicationController
+      def create
+        @user = User.create(params[:user])
+      end
+    end
 ```
 
 ## Related Practices
 
-- Move model logic into the model
-- Keep controllers thin
-- Use model callbacks
+[Related practices - to be identified]
 
 ## Tags
 
-controller, model, virtual_attributes, attributes
-
+controller, model

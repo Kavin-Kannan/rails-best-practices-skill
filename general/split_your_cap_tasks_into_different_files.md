@@ -11,18 +11,19 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
-I worked on a large project, it contains a lot of capistrano tasks, which makes it more and more difficult to maintain.
+Your capistrano deploy.rb file might become complicated with the growth of your application, contain more and more cap tasks, it would be better to split these tasks into different files according to the functionalities, which makes it easy to maintain, and they are more likely to be reused in the future.
 
 ## Why
 
-[Reasons and benefits - to be extracted from article content]
+Inspired by require external capistrano recipes (like bundler and rvm), I prefer splitting the tasks into different files according to the functionalities, like
+
+# config/deploy/recipes/asset_pipeline.rb
+    set :assets_dependencies, %w(app/assets lib/assets vendor/assets Gemfile.lock config/routes.rb)
 
 ## Bad Example
 
 ```ruby
-After application grows, I saw too much tasks written in config/deploy.rb file, it was messy. e.g.
-
-    # config/deploy.rb
+# config/deploy.rb
     require 'capistrano_colors'
     require 'bundler/capistrano'
 
@@ -75,9 +76,7 @@ After application grows, I saw too much tasks written in config/deploy.rb file, 
 ## Good Example
 
 ```ruby
-Inspired by require external capistrano recipes (like bundler and rvm), I prefer splitting the tasks into different files according to the functionalities, like
-
-    # config/deploy/recipes/asset_pipeline.rb
+# config/deploy/recipes/asset_pipeline.rb
     set :assets_dependencies, %w(app/assets lib/assets vendor/assets Gemfile.lock config/routes.rb)
 
     namespace :deploy do
@@ -113,8 +112,6 @@ Inspired by require external capistrano recipes (like bundler and rvm), I prefer
       end
     end
 
-We have 3 capistrano recipes, asset_pipeline, cron and sitemap, each with one functionality, and then you can easily load them in config/deploy.rb.
-
     # config/deploy.rb
     require 'capistrano_colors'
     require 'bundler/capistrano'
@@ -137,15 +134,7 @@ We have 3 capistrano recipes, asset_pipeline, cron and sitemap, each with one fu
       end
     end
 
-config/deploy.rb looks pretty clean now.
-
-Furthermore, you can autoload custom recipes by changing following code in Capfile
-
     Dir['vendor/plugins/*/recipes/*.rb', 'config/deploy/recipes/*.rb'].each { |plugin| load(plugin) }
-
-You can easily create your own capistrano recipes like this and reuse them in the next projects.
-
-Thank **chrishein** to share the idea to autoload custom recipes.
 ```
 
 ## Related Practices

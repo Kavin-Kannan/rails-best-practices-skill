@@ -11,38 +11,28 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+According to MVC architecture, there should not be logic codes in view, in this practice, I will introduce you to move codes into helper.
 
-    <%= select_tag :state, options_for_select( [[t(:draft), "draft"],
-                                                [t(:published), "published"]],
-                                               params[:default_state] ) %>
+## Why
 
 The options for state select is a bit complex in view, let's move it into helper.
 
-Refactor
---------
+<%= select_tag :state, options_for_post_state(params[:default_state]) %>
 
-    <%= select_tag :state, options_for_post_state(params[:default_state]) %>
+## Bad Example
 
-    # app/helpers/posts_helper.rb
+[t(:published), "published"]],
+                                               params[:default_state] ) %>
+
+## Good Example
+
+```ruby
+# app/helpers/posts_helper.rb
     def options_for_post_state(default_state)
       options_for_select( [[t(:draft), "draft"], [t(:published), "published"]],
                           default_state )
     end
-
-The view code is clean now, we can just call the helper method to load all needed options.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

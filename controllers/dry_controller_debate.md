@@ -11,10 +11,20 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+For CRUD resources, we always write the same 7 actions with duplicated codes. To avoid this, you can use inherited_resources plugin. But be careful, there is DRY controller debate!! (http://www.binarylogic.com/2009/10/06/discontinuing-resourcelogic/)  1. You lose intent and readability 2. Deviating from standards makes it harder to work with other programmers 3. Upgrading rails trouble
 
-    class PostsController < Applicationcontroller
-      def index
+## Why
+
+For CRUD resources, we always write the same 7 actions with duplicated codes. To avoid this, you can use inherited_resources plugin. But be careful, there is DRY controller debate!! (http://www.binarylogic.com/2009/10/06/discontinuing-resourcelogic/)  1. You lose intent and readability 2. Deviating from standards makes it harder to work with other programmers 3. Upgrading rails trouble
+
+## Bad Example
+
+[Code example - to be extracted from article content]
+
+## Good Example
+
+```ruby
+def index
         @posts = Post.all
       end
 
@@ -48,34 +58,10 @@ is a fact about Rails behavior and community knowledge.
       end
     end
 
-For CRUD resources, you always write the 7 actions with duplicated codes.
-
-After Refactor
---------------
-
     class PostsController < InheritedResources::Base
       # magic!! nothing here!
     end
-
-Using [inherited_resources][1] gem, you can avoid repeating yourself, the controller files are really clean.
-
-Updated: thanks @carlosantoniodasilva
-
-Updated: Add debate
-
-  [1]: http://github.com/josevalim/inherited_resources
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

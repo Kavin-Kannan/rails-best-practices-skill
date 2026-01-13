@@ -10,46 +10,24 @@
 
 ## Description
 
-Restrict auto-generated routes to only those that are necessary using `only:` or `except:` options. This improves routing performance, reduces the number of routes to maintain, and makes the application more secure by not exposing unnecessary endpoints.
+By default, Rails generates seven RESTful routes(new,edit,create,destroy,index,show, update) for a resource, sometime the resource only needs one or two routes, so just user :only or :except while defining routes to speedup the routing.
 
 ## Why
 
-- Improves routing performance
-- Reduces maintenance burden
-- Enhances security by limiting exposed endpoints
-- Makes routes file more readable
-- Follows the principle of minimal surface area
+By default, Rails generates seven RESTful routes(new,edit,create,destroy,index,show, update) for a resource, sometime the resource only needs one or two routes, so just user :only or :except while defining routes to speedup the routing.
 
 ## Bad Example
 
-```ruby
-# Bad - generates all 7 RESTful actions even if not needed
-resources :users
-resources :posts
-resources :comments
-
-# This creates routes for actions you might not use
-```
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-```ruby
-# Good - restrict to only needed actions
-resources :users, only: [:index, :show, :create, :update]
-resources :posts, only: [:index, :show, :create, :update, :destroy]
-resources :comments, except: [:new, :edit]
-
-# Or use only for read-only resources
-resources :articles, only: [:index, :show]
-```
+[Code example - to be extracted from article content]
 
 ## Related Practices
 
-- Use RESTful routes
-- Avoid overuse of route customizations
-- Don't use default route if using RESTful design
+[Related practices - to be identified]
 
 ## Tags
 
-routes, restful, security, performance
-
+route, rails, RESTful

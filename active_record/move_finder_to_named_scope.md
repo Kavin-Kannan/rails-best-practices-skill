@@ -11,10 +11,19 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+Complex finders in controller make application hard to maintain. Move them into the model as named_scope can make the controller simple and the complex find logics are all in models.
 
-    class PostsController < ApplicationController
-      def index
+## Why
+
+In this example, PostsController uses two complex finders to get the published_posts and draft_posts. There are 2 bad smells:
+
+1. The controller method contains complex finders is always too long, which make it difficult to read.
+ 2. The same complex finders may be existed in different controllers, if you change the logic, you have to change the complex finders in different place, which adds the possibilities to create bugs.
+
+## Bad Example
+
+```ruby
+def index
         @published_posts = Post.find(:all, :conditions => { :state => 'published' },
                                            :limit => 10,
                                            :order => 'created_at desc')
@@ -24,18 +33,12 @@ is a fact about Rails behavior and community knowledge.
                                        :order => 'created_at desc')
       end
     end
+```
 
-In this example, PostsController uses two complex finders to get the published_posts and draft_posts. There are 2 bad smells:
+## Good Example
 
- 1. The controller method contains complex finders is always too long, which make it difficult to read.
- 2. The same complex finders may be existed in different controllers, if you change the logic, you have to change the complex finders in different place, which adds the possibilities to create bugs.
-
-Refactor
---------
-
-
-    class PostsController < ApplicationController
-      def index
+```ruby
+def index
         @published_posts = Post.published
         @draft_posts = Post.draft
       end
@@ -49,22 +52,7 @@ Refactor
                           :limit => 10,
                           :order => 'created_at desc'
     end
-
-Now, we move the complex finder from controller to model. As you seen, code in controller are really simpler and more readable. Complex finders are existed only in models, so if your logic changes, you just want to change the code in model.
-
-**updated**: in rails 3 or newer versions, you should use scope instead of named_scope.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

@@ -10,81 +10,24 @@
 
 ## Description
 
-Use namespaced models to organize models into logical groups. This helps manage large codebases more effectively by grouping related models together and avoiding naming conflicts.
+Make the app/models more clear using namespaced models
 
 ## Why
 
-- Organizes large codebases better
-- Avoids naming conflicts
-- Groups related models together
-- Makes code more maintainable
-- Follows Rails conventions for namespacing
+Make the app/models more clear using namespaced models
 
 ## Bad Example
 
-```ruby
-# Bad - flat structure, potential naming conflicts
-# app/models/user.rb
-class User < ApplicationRecord
-end
-
-# app/models/admin_user.rb
-class AdminUser < ApplicationRecord
-end
-
-# app/models/guest_user.rb
-class GuestUser < ApplicationRecord
-end
-
-# app/models/blog_post.rb
-class BlogPost < ApplicationRecord
-end
-
-# app/models/forum_post.rb
-class ForumPost < ApplicationRecord
-end
-```
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-```ruby
-# Good - namespaced models
-# app/models/admin/user.rb
-module Admin
-  class User < ApplicationRecord
-  end
-end
-
-# app/models/guest/user.rb
-module Guest
-  class User < ApplicationRecord
-  end
-end
-
-# app/models/blog/post.rb
-module Blog
-  class Post < ApplicationRecord
-  end
-end
-
-# app/models/forum/post.rb
-module Forum
-  class Post < ApplicationRecord
-  end
-end
-
-# Usage
-Admin::User.create(...)
-Blog::Post.all
-```
+[Code example - to be extracted from article content]
 
 ## Related Practices
 
-- Follow Rails conventions
-- Organize code effectively
-- Use single responsibility principle
+[Related practices - to be identified]
 
 ## Tags
 
-code_organization, namespaces, models, rails
-
+model

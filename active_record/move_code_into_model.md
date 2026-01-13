@@ -11,20 +11,28 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+According to MVC architecture, there should not be logic codes in view, in this practice, I will introduce you to move codes into model.
 
-    <% if current_user && (current_user == @post.user ||
-                           @post.editors.include?(current_user)) %>
-      <%= link_to 'Edit this post', edit_post_url(@post) %>
-    <% end %>
+## Why
 
 In this example, we check the edit permission in view with a complex code, but complex logic codes should not be placed in view, we should move it to model.
 
-Refactor
---------
-
-    <% if @post.editable_by?(current_user)) %>
+<% if @post.editable_by?(current_user)) %>
       <%= link_to 'Edit this post', edit_post_url(@post) %>
+    <% end %>
+
+## Bad Example
+
+```erb
+@post.editors.include?(current_user)) %>
+      <%= link_to 'Edit this post', edit_post_url(@post) %>
+    <% end %>
+```
+
+## Good Example
+
+```erb
+<%= link_to 'Edit this post', edit_post_url(@post) %>
     <% end %>
 
     class Post < ActiveRecord::Base
@@ -32,20 +40,7 @@ Refactor
         user && (user == self.user || self.editors.include?(user))
       end
     end
-
-Now it's clear that we move the permission logic into editable_by? method in model, that makes the view code more readable and we can easily reuse the editable_by? logic in other view files.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

@@ -11,10 +11,18 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+Do not assign the model's attributes directly in controller. Add model virtual attribute to move the assignment to model.
 
-    <% form_for @user do |f| %>
-      <%= text_field_tag :full_name %>
+## Why
+
+In this example, the user form contains a full_name attribute, but we want to save the first_name and last_name in table, so we assign the first_name an last_name for @user object in controller by splitting the full_name.
+
+But assigning attributes for model is not the job of controller, you should let model to handle this by adding virtual attribute.
+
+## Bad Example
+
+```erb
+<%= text_field_tag :full_name %>
     <% end %>
 
     class UsersController < ApplicationController
@@ -25,16 +33,12 @@ is a fact about Rails behavior and community knowledge.
         @user.save
       end
     end
+```
 
-In this example, the user form contains a full_name attribute, but we want to save the first_name and last_name in table, so we assign the first_name an last_name for @user object in controller by splitting the full_name.
+## Good Example
 
-But assigning attributes for model is not the job of controller, you should let model to handle this by adding virtual attribute.
-
-Refactor
---------
-
-    class User < ActiveRecord::Base
-      def full_name
+```erb
+def full_name
         [first_name, last_name].join(' ')
       end
 
@@ -54,20 +58,7 @@ Refactor
         @user = User.create(params[:user])
       end
     end
-
-Now User model adds the virtual attribute full_name=, whose function is to assign first_name and last_name. It's cool because we can use only one line to create a user, and User model will split the full_name and assign first_name and last_name by itself.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

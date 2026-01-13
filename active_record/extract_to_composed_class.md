@@ -11,10 +11,20 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+If a model has some related columns, e.g. a user has an address_city and an address_street, you can extract these properties into a composed class.
 
-    # == Schema Information
-    #  address_city        :string(255)
+## Why
+
+You can see that a Customer model has two properties address_city and address_street, but address_city and address_street should be the property in Address class. If you don't want to create a addresses table, you can just create a composed class Address.
+
+class Customer < ActiveRecord::Base
+      composed_of :address, :mapping => [ %w(address_street street), %w(address_city city)]
+    end
+
+## Bad Example
+
+```ruby
+#  address_city        :string(255)
     #  address_street      :string(255)
     class Customer < ActiveRecord::Base
       def address_close_to?(other_customer)
@@ -26,14 +36,12 @@ is a fact about Rails behavior and community knowledge.
           address_city == other_customer.address_city
       end
     end
+```
 
-You can see that a Customer model has two properties address_city and address_street, but address_city and address_street should be the property in Address class. If you don't want to create a addresses table, you can just create a composed class Address.
+## Good Example
 
-Refactor
---------
-
-    class Customer < ActiveRecord::Base
-      composed_of :address, :mapping => [ %w(address_street street), %w(address_city city)]
+```ruby
+composed_of :address, :mapping => [ %w(address_street street), %w(address_city city)]
     end
 
     class Address
@@ -51,20 +59,7 @@ Refactor
         city == other_address.city && street == other_address.street
       end
     end
-
-Rails provides a helper method composed_of to make it easy to extract a composed class. Here we add a composed class Address to the model Customer, in Address model we use property street and city and in Customer model they are corresponding to address_street and address_city. Each property goes to its own class.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

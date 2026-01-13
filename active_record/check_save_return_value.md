@@ -11,45 +11,49 @@ is a fact about Rails ActiveRecord behavior and community knowledge.
 
 ## Description
 
-The `save` method on ActiveRecord returns `false` when validation fails and does nothing to persist 
-the record. If you don't check the return value, your code may continue as if the record was saved 
-when it actually wasn't. If you're confident the record will always be valid, or prefer exceptions 
-for invalid records, use `save!` instead, which raises an exception on validation failure.
+The "save" method on ActiveRecord returns "false" and does nothing if the record is invalid. You should always check the return value, otherwise you may inadvertently not save the record. If you think the record can never be invalid, or don't want to check the return value, use "save!"
 
 ## Why
 
-- `save` returns `false` silently if validation fails
-- Ignoring the return value can lead to data not being saved without your knowledge
-- `save!` raises an exception if validation fails, making failures obvious
+This code may work at the moment, but it is fragile. If a later refactoring introduces a new required column to Posts, then the `save` call will silently start failing.
+
+If you think the record can never be invalid, or don't want to check the return value, use "[save!][2]"
 
 ## Bad Example
 
 ```ruby
-# Bad - ignores return value
-user.save
-# User might not be saved, but code continues as if it was
+post = Posts.new do |p|
+      p.title = "example"
+      p.body = "An example"
+    end
+    post.save
 ```
 
 ## Good Example
 
 ```ruby
-# Good - checks return value
-if user.save
-  redirect_to user_path(user)
-else
-  render :new, status: :unprocessable_entity
-end
-
-# Or use save! if you're confident it will always succeed
-user.save!  # Raises exception if validation fails
+post = Posts.new do |p|
+      p.title = "example"
+      p.body = "An example"
+    end
+    post.save!
 ```
 
 ## Related Practices
 
-- Always validate user input
-- Use strong parameters in controllers
+- The [record.update_attributes][3] method will also return "false" if it failed to save changes. Just as for `save`, you should check the return value or use [update_attributes!][4].
+
+The [RecordClass.create][5] method may fail to save the newly created method, but will not return `false` in that case. It should be avoided for this reason, and you should always use [RecordClass.create!][6].
+
+
+
+  [1]: http://api.rubyonrails.org/classes/ActiveRecord/Persistence.html#method-i-save
+  [2]: http://api.rubyonrails.org/classes/ActiveRecord/Persistence.html#method-i-save-21
+  [3]: http://api.rubyonrails.org/classes/ActiveRecord/Persistence.html#method-i-update_attributes
+  [4]: http://api.rubyonrails.org/classes/ActiveRecord/Persistence.html#method-i-update_attributes-21
+  [5]: http://api.rubyonrails.org/classes/ActiveRecord/Persistence/ClassMethods.html#method-i-create
+  [6]: http://api.rubyonrails.org/classes/ActiveRecord/Validations/ClassMethods.html#method-i-create-21
 
 ## Tags
 
-active_record, validation, save, error_handling
-
+active_record

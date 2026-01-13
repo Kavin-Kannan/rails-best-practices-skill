@@ -11,10 +11,18 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+If you find some methods whose definitions are similar, only different by the method name, it may use meta programming to simplify the things.
 
-    class Post < ActiveRecord::Base
-      validate_inclusion_of :status, :in => ['draft', 'published', 'spam']
+## Why
+
+In this example, we have the similar method definitions of all_draft, all_published, all spam and draft?, published?, spam?, their differences are dependent on the method name, more precisely, dependent on the different status. We can simplify the codes by using meta programming.
+
+class Post < ActiveRecord::Base
+
+## Bad Example
+
+```ruby
+validate_inclusion_of :status, :in => ['draft', 'published', 'spam']
 
       def self.all_draft
         find(:all, :conditions => { :status => 'draft' }
@@ -40,13 +48,34 @@ is a fact about Rails behavior and community knowledge.
         self.status == 'spam'
       end
     end
+```
 
-In this example, we have the similar method definitions of all_draft, all_published, all spam and draft?, published?, spam?, their differences are dependent on the method name, more precisely, dependent on the different status. We can simplify the codes by using meta programming.
+## Good Example
 
-Refactor
---------
+```ruby
+STATUSES = ['draft', 'published', 'spam']
+      validate_inclusion_of :status, :in => STATUSES
 
-    class Post < ActiveRecord::Base
+      class <<self
+        STATUSES.each do |status_name|
+          define_method "all_#{status_name}" do
+            find(:all, :conditions => { :status => status_name }
+          end
+        end
+      end
+
+      STATUSES.each do |status_name|
+        define_method "#{status_name}?" do
+          self.status == status_name
+        end
+      end
+
+    end
+```
+
+## Related Practices
+
+- :Base
 
       STATUSES = ['draft', 'published', 'spam']
       validate_inclusion_of :status, :in => STATUSES
@@ -70,22 +99,6 @@ Refactor
 It is much cleaner to use the meta programming to dynamic define the methods, besides this, it is much easier to meet the changes, if some statuses are added, changed or removed, what you should do is to change the constants STATUSES.
 
 Updated: thanks @funny_falcon
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
-
-## Related Practices
-
-[Related practices - to be identified]
 
 ## Tags
 

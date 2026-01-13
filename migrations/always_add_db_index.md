@@ -11,10 +11,24 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+Always add index for foreign key, columns that need to be sorted, lookup fields and columns that are used in a GROUP BY. This can improve the performance for sql query.  If you're not sure which column need to index , I recommend to use http://github.com/eladmeidar/rails_indexes, which provide rake tasks to find missing indexes.
 
-    class CreateComments < ActiveRecord::Migration
+## Why
+
+By default, rails does not add indexes automatically for foreign key, you should add indexes by yourself.
+
+class CreateComments < ActiveRecord::Migration
       def self.up
+        create_table "comments" do |t|
+         t.string :content
+         t.integer :post_id
+         t.integer :user_id
+        end
+
+## Bad Example
+
+```ruby
+def self.up
         create_table "comments" do |t|
           t.string :content
           t.integer :post_id
@@ -26,14 +40,12 @@ is a fact about Rails behavior and community knowledge.
         drop_table "comments"
       end
     end
+```
 
-By default, rails does not add indexes automatically for foreign key, you should add indexes by yourself.
+## Good Example
 
-Refactor
---------
-
-    class CreateComments < ActiveRecord::Migration
-      def self.up
+```ruby
+def self.up
         create_table "comments" do |t|
          t.string :content
          t.integer :post_id
@@ -48,20 +60,7 @@ Refactor
         drop_table "comments"
       end
     end
-
-This is a basic practice, follow it.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

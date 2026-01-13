@@ -11,10 +11,23 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+Sometimes you will build a complex model with params, current_user and other logics in controller, but it makes your controller too big, you should move them into model with a factory method
 
-    class InvoicesController < ApplicationController
-      def create
+## Why
+
+The logic to create an invoice is too complex, it makes InvoicesController a bit difficult to read. And the controller should not know too much things about how to create a model, we should move the the logic of creating an invoice into the Invoice model.
+
+class Invoice < ActiveRecord::Base
+      def self.new_by_user(params, user)
+        invoice = self.new(params)
+        invoice.address = user.address
+        invoice.phone = user.phone
+        invoice.vip = (invoice.amount > 1000)
+
+## Bad Example
+
+```ruby
+def create
         @invoice = Invoice.new(params[:invoice])
         @invoice.address = current_user.address
         @invoice.phone = current_user.phone
@@ -29,14 +42,12 @@ is a fact about Rails behavior and community knowledge.
         @invoice.save
       end
     end
+```
 
-The logic to create an invoice is too complex, it makes InvoicesController a bit difficult to read. And the controller should not know too much things about how to create a model, we should move the the logic of creating an invoice into the Invoice model.
+## Good Example
 
-Refactor
---------
-
-    class Invoice < ActiveRecord::Base
-      def self.new_by_user(params, user)
+```ruby
+def self.new_by_user(params, user)
         invoice = self.new(params)
         invoice.address = user.address
         invoice.phone = user.phone
@@ -56,22 +67,7 @@ Refactor
         @invoice.save
       end
     end
-
-Now we define a new_by_user method in Invoice model, it takes charge of the invoice creation. So the InvoicesController can just call the new_by_user method to build the invoice object.
-
-Keep in mind the principle "Skinny Controller, Fat Model"
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

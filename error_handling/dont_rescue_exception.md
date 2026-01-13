@@ -12,55 +12,38 @@ In C# or Java, you can `catch (Exception)` to rescue all exception types. Howeve
 
 ## Why
 
-- `Exception` includes system-level exceptions like `SystemExit`, `SignalException`, `NoMemoryError`
-- These should typically not be caught as they indicate serious system problems
-- `StandardError` is the base class for application-level exceptions
-- Rescuing `Exception` can prevent proper system shutdown or error handling
+If you omit the `Exception` type qualifier, then Ruby will catch only `StandardError`, which is probably what you want:
+
+begin
+      foo
+    rescue => e
+      logger.warn "Unable to foo, will ignore: #{e}"
+    end
 
 ## Bad Example
 
 ```ruby
-# Bad - catches system-level exceptions
 begin
-  # some code
-rescue Exception => e
-  # This catches SystemExit, SignalException, etc.
-  # Can prevent proper application shutdown
-  logger.error(e)
-end
+      foo
+    rescue Exception => e
+      logger.warn "Unable to foo, will ignore: #{e}"
+    end
 ```
 
 ## Good Example
 
 ```ruby
-# Good - only catches application exceptions
 begin
-  # some code
-rescue StandardError => e
-  # Only catches application-level exceptions
-  logger.error(e)
-  # System exceptions are allowed to propagate
-end
-
-# Even better - be specific
-begin
-  # some code
-rescue ActiveRecord::RecordNotFound => e
-  # Handle specific exception type
-  render_not_found
-rescue ActiveRecord::RecordInvalid => e
-  # Handle another specific type
-  render_validation_errors(e.record)
-end
+      foo
+    rescue => e
+      logger.warn "Unable to foo, will ignore: #{e}"
+    end
 ```
 
 ## Related Practices
 
-- Be specific with exception handling
-- Let system exceptions propagate
-- Log errors appropriately
+- //stackoverflow.com/questions/10048173/why-is-it-bad-style-to-rescue-exception-e-in-ruby>
 
 ## Tags
 
-rescue, exception, error_handling, ruby
-
+rescue, exception

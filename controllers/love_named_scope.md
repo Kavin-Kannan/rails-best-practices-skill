@@ -11,10 +11,22 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+named_scope is awesome, it makes your codes much more readable, you can also combine named_scope finders to do complex finders.
 
-    class PostsController < ApplicationController
-      def search
+## Why
+
+This is a complex finder in controller, it contains fuzzy query, order and limit, it is confused and the complex finder should not be placed in controller. We should move the complex finder to model by using named_scope.
+
+class Post < ActiveRecord::Base
+      named_scope :matching, lambda { |column , value|
+        return {} if value.blank?
+        { :conditions => ["#{column} like ?", "%#{value}%"] }
+      }
+
+## Bad Example
+
+```ruby
+def search
         conditions = { :title => "%#{params[:title]}%" } if params[:title]
         conditions.merge! { :content => "%#{params[:content]}%" } if params[:content]
 
@@ -27,14 +39,12 @@ is a fact about Rails behavior and community knowledge.
                                  :limit => params[:limit])
       end
     end
+```
 
-This is a complex finder in controller, it contains fuzzy query, order and limit, it is confused and the complex finder should not be placed in controller. We should move the complex finder to model by using named_scope.
+## Good Example
 
-Refactor
---------
-
-    class Post < ActiveRecord::Base
-      named_scope :matching, lambda { |column , value|
+```ruby
+named_scope :matching, lambda { |column , value|
         return {} if value.blank?
         { :conditions => ["#{column} like ?", "%#{value}%"] }
       }
@@ -60,26 +70,7 @@ Refactor
                      .order(params[:order]).limit(params[:limit])
       end
     end
-
-The advantage to use named_scope is
-
-  - The code is much more readable, from the method call, we can know the complex finder includes fuzzy query of title and content, order and limit.
-  - Follow Skinny Controller Fat Model, this is the core principle of MVC.
-  - You can easily reuse the named_scope and handle complex finders by combining small named scopes.
-
-**updated**: in rails 3 or newer versions, you should use scope instead of named_scope.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

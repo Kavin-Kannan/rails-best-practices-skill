@@ -11,27 +11,19 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
-I18n.localize(Time.now) # using :default format
-    I18n.localize(Time.now, :format => :short) # using short format
-
-    I18n.localize(Date.today) # using :default format
-    I18n.localize(Date.today, :format => :short) # using short format
-
-In view layer, u can replace the verbose I18n.localize(...) with just shorthand l(...).
-
-All u need is to have the appropriate yml data file under config/locales, the resources at http://github.com/svenfuchs/rails-i18n/tree/master/rails/locale/ provides a good starting point.
+For reliable formatting of a date/time string in the desired language, use I18n.localise, Time#strftime can cause u unnecessary headache.
 
 ## Why
 
-[Reasons and benefits - to be extracted from article content]
+For reliable formatting of a date/time string in the desired language, use I18n.localise, Time#strftime can cause u unnecessary headache.
 
 ## Bad Example
 
-[Bad example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Related Practices
 

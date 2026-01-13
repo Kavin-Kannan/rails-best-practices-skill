@@ -11,25 +11,29 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+Some people will define 3 or more level nested routes, it's a kind of over design and not recommended.
 
-    map.resources :posts do |post|
-      post.resources :comments do |comment|
-        comment.resources :favorites
-      end
-    end
-
-    <%= link_to post_comment_favorite_path(@post, @comment, @favorite) %>
+## Why
 
 Is it really necessary to define the 3-level nested routes? Using nested routes means the nested resources is belongs to the parent resources, as example, the resources comments belong to post. But there is no need to define the resources favorites belong to post, because favorites belong to comment.
 
 And deep level nested routes generate too long and verbose urls.
 
-Refactor
---------
+## Bad Example
 
-    map.resources :post do |post|
-      post.resources :comments
+```erb
+post.resources :comments do |comment|
+        comment.resources :favorites
+      end
+    end
+
+    <%= link_to post_comment_favorite_path(@post, @comment, @favorite) %>
+```
+
+## Good Example
+
+```erb
+post.resources :comments
     end
 
     map.resources :comments do |comment|
@@ -38,15 +42,6 @@ Refactor
 
     <%= link_to comment_favorite_path(@comment, @favorite) %>
 
-So we refactor the 3-level nested routes to two 2-level nested routes. And our urls for favorites are shorter now.
-
-**Updated by @flyerhzm**
-
-I have learned a new way to solve the needless deep nesting issue.
-
-Refactor 2
---------
-
     map.resources :posts, :shallow => true do |post|
       post.resources :comments do |comment|
         comment.resources :favorites
@@ -54,8 +49,6 @@ Refactor 2
     end
 
     <%= link_to comment_favorite_path(@comment, @favorite) %>
-
-As you seen, I add `shallow => true` option to the posts route, it will generate all the nested routes only 1-level or 2-level. The following is the routes it generates.
 
                    posts GET    /posts(.:format)                                  {:action=>"index", :controller=>"posts"}
                          POST   /posts(.:format)                                  {:action=>"create", :controller=>"posts"}
@@ -79,26 +72,11 @@ As you seen, I add `shallow => true` option to the posts route, it will generate
                          PUT    /favorites/:id(.:format)                          {:action=>"update", :controller=>"favorites"}
                          DELETE /favorites/:id(.:format)                          {:action=>"destroy", :controller=>"favorites"}
 
-:shallow looks like a better solution, with it, you can use
-
     post_comment_path(1, 1)
     comment_path(1)
     comment_favorite_path(1, 1)
     favorite_path(1)
-
-Awesome, but it's unlucky that the rails document doesn't mention it.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

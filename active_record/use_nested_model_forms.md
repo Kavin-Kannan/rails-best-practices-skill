@@ -10,68 +10,90 @@
 
 ## Description
 
-Use `accepts_nested_attributes_for` to make nested model forms much easier. This feature, provided by Rails 2.3+, allows you to create or update associated records through the parent model, simplifying form handling and controller code.
+Use accepts_nested_attributes_for to make nested model forms much easier, this feature is provided by rails 2.3
 
 ## Why
 
-- Simplifies form handling for associated models
-- Reduces controller complexity
-- Provides built-in validation support for nested attributes
-- Makes it easier to create parent and child records in one transaction
-- Follows Rails conventions for handling associations
+Product and Detail models are one-to-one association, we want to create a product with a new manufacturer. In this example, we create a product and a detail object, and associate them in a transaction. But why we do the complex creation in the controller, Product model should take charge of creating a detail.
+
+class Product < ActiveRecord::Base
+      has_one :detail
+      accepts_nested_attributes_for :detail
+    end
 
 ## Bad Example
 
-```ruby
-# Bad - manually handling nested attributes
-class User < ApplicationRecord
-  has_many :addresses
-end
-
-# In controller
-def create
-  @user = User.new(user_params)
-  if @user.save
-    address_params.each do |addr|
-      @user.addresses.create(addr)
+```erb
+has_one :detail
     end
-  end
-end
+
+    class Detail < ActiveRecord::Base
+      belongs_to :product
+    end
+
+    <% form_for :product do |f| %>
+      <%= f.text_field :title %>
+      <% fields_for :detail do |detail| %>
+        <%= detail.text_field :manufacturer %>
+      <% end %>
+    <% end %>
+
+    class ProductsController < ApplicationController
+      def create
+        @product = Product.new(params[:product])
+        @detail = Detail.new(params[:detail])
+
+        Product.transaction do
+          @product.save!
+          @detail.product = @product
+          @detail.save
+        end
+      end
+    end
 ```
 
 ## Good Example
 
-```ruby
-# Good - use accepts_nested_attributes_for
-class User < ApplicationRecord
-  has_many :addresses
-  accepts_nested_attributes_for :addresses, allow_destroy: true, reject_if: :all_blank
-end
+```erb
+has_one :detail
+      accepts_nested_attributes_for :detail
+    end
 
-# In controller
-def create
-  @user = User.new(user_params)
-  if @user.save
-    redirect_to @user
-  else
-    render :new
-  end
-end
+    <% form_for :product do |f| %>
+      <%= f.text_field :title %>
+      <% f.fields_for :detail do |detail| %>
+        <%= detail.text_field :manufacturer %>
+      <% end %>
+    <% end %>
 
-private
+    class ProductsController < ApplicationController
+      def create
+        @product = Product.new(params[:product])
+        @product.save
+      end
+    end
 
-def user_params
-  params.require(:user).permit(:name, :email, addresses_attributes: [:id, :street, :city, :_destroy])
-end
+    class Project < ActiveRecord::Base
+      has_many :tasks
+      accepts_nested_attributes_for :tasks
+    end
+
+    class Task < ActiveRecord::Base
+      belongs_to :project
+    end
+
+    <% form_for @project do |f| %>
+      <%= f.text_field :name %>
+      <% f.fields_for :tasks do |tasks_form| %>
+        <%= tasks_form.text_field :name %>
+      <% end %>
+    <% end %>
 ```
 
 ## Related Practices
 
-- Use strong parameters
-- Keep controllers thin
-- Move model logic into the model
+[Related practices - to be identified]
 
 ## Tags
 
-model, controller, view, nested_attributes, associations
-
+controller, model, view

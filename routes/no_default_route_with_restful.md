@@ -10,49 +10,30 @@
 
 ## Description
 
-If you use RESTful design, you should NOT use the default route (`map.connect ':controller/:action/:id'`). The default route can cause security problems and conflicts with RESTful routing conventions. It allows any controller and action to be accessed, which can expose unintended endpoints.
+If you use RESTful design, you should NOT use default route. It will cause a security problem. I explain at http://ihower.tw/blog/archives/3265 too.
 
 ## Why
 
-- Default routes bypass RESTful conventions and security
-- They can expose unintended controller actions
-- They make routing unpredictable and harder to maintain
-- They conflict with RESTful resource-based routing
-- They can lead to security vulnerabilities by allowing access to any action
+Why do not use the default route? In this example, you define the resources posts, that means user can only create a post by HTTP POST, update a post by PUT and destroy a post by DELETE. If this is what you expect, default route will be a security problem, because user can create, update or destroy a post by HTTP GET if you define the default route.
+
+map.resources :posts, :member => { :push => :post }
 
 ## Bad Example
 
-```ruby
-# Bad - using default route with RESTful routes
-Rails.application.routes.draw do
-  resources :users
-  resources :posts
-  
-  # This is dangerous - allows any controller/action
-  match ':controller(/:action(/:id))', via: :all
-end
-```
+map.connect ':controller/:action/:id'
+    map.connect ':controller/:action/:id.:format'
 
 ## Good Example
 
-```ruby
-# Good - only RESTful routes, no default route
-Rails.application.routes.draw do
-  resources :users
-  resources :posts
-  
-  # Explicit routes only
-  root 'home#index'
-end
-```
+#map.connect ':controller/:action/:id'
+    #map.connect ':controller/:action/:id.:format'
+
+    map.connect 'special/:action/:id', :controller => 'special'
 
 ## Related Practices
 
-- Use RESTful routes
-- Avoid overuse of route customizations
-- Restrict auto-generated routes
+[Related practices - to be identified]
 
 ## Tags
 
-routes, restful, security, rails2
-
+rails2, route

@@ -11,38 +11,35 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+According to MVC architecture, there should not be logic codes in view, in this practice, I will introduce you to move codes into controller.
 
-    <% @posts = Post.find(:all) %>
-    <% @posts.each do |post| %>
-      <%=h post.title %>
-      <%=h post.content %>
-    <% end %>
+## Why
 
 According to MVC architecture, there should not be logic codes in view. The posts finder should not exist in view, please move it into controller.
 
-Refactor
---------
-
-    class PostsController < ApplicationController
+class PostsController < ApplicationController
       def index
         @posts = Post.find(:all)
       end
     end
 
-Now we move the posts finder into controller, we can use the @posts directly in view.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
 ## Bad Example
 
-[Bad example - to be extracted from article content]
+```erb
+<% @posts.each do |post| %>
+      <%=h post.title %>
+      <%=h post.content %>
+    <% end %>
+```
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+```ruby
+def index
+        @posts = Post.find(:all)
+      end
+    end
+```
 
 ## Related Practices
 

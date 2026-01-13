@@ -11,18 +11,22 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
-Explicitly rescuing `Exception` will rescue even not normally recoverable errors such as SyntaxError, LoadError, and Interrupt.
+In C# or Java, you can `catch (Exception)` to rescue all exception types. However, in Ruby you should almost never catch `Exception`, but only catch `StandardError`.
 
 ## Why
 
-[Reasons and benefits - to be extracted from article content]
+If you omit the `Exception` type qualifier, then Ruby will catch only `StandardError`, which is probably what you want:
+
+begin
+      foo
+    rescue => e
+      logger.warn "Unable to foo, will ignore: #{e}"
+    end
 
 ## Bad Example
 
 ```ruby
-Explicitly rescuing `Exception` will rescue even not normally recoverable errors such as SyntaxError, LoadError, and Interrupt.
-
-    begin
+begin
       foo
     rescue Exception => e
       logger.warn "Unable to foo, will ignore: #{e}"
@@ -32,20 +36,16 @@ Explicitly rescuing `Exception` will rescue even not normally recoverable errors
 ## Good Example
 
 ```ruby
-If you omit the `Exception` type qualifier, then Ruby will catch only `StandardError`, which is probably what you want:
-
-    begin
+begin
       foo
     rescue => e
       logger.warn "Unable to foo, will ignore: #{e}"
     end
-
-See also <http://stackoverflow.com/questions/10048173/why-is-it-bad-style-to-rescue-exception-e-in-ruby>
 ```
 
 ## Related Practices
 
-[Related practices - to be identified]
+- //stackoverflow.com/questions/10048173/why-is-it-bad-style-to-rescue-exception-e-in-ruby>
 
 ## Tags
 

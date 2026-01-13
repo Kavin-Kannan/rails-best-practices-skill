@@ -11,10 +11,28 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+In MVC model, controller should be simple, the business logic is model's responsibility. So we should move logic from controller into the model.
 
-    class PostsController < ApplicationController
+## Why
+
+In this example, PostsController wants to publish a post, first it finds a post, set post's attribute is_published and approved, and assigns the popular attribute according to the value of created_at, PostsController knows too much about the logic, it is not controller's responsibility, it should be handled by model.
+
+class Post < ActiveRecord::Base
       def publish
+        self.is_published = true
+        self.approved_by = current_user
+        if self.created_at > Time.now - 7.days
+          self.popular = 100
+        else
+          self.popular = 0
+        end
+      end
+    end
+
+## Bad Example
+
+```ruby
+def publish
         @post = Post.find(params[:id])
         @post.update_attribute(:is_published, true)
         @post.approved_by = current_user
@@ -27,14 +45,12 @@ is a fact about Rails behavior and community knowledge.
         redirect_to post_url(@post)
       end
     end
+```
 
-In this example, PostsController wants to publish a post, first it finds a post, set post's attribute is_published and approved, and assigns the popular attribute according to the value of created_at, PostsController knows too much about the logic, it is not controller's responsibility, it should be handled by model.
+## Good Example
 
-Refactor
---------
-
-    class Post < ActiveRecord::Base
-      def publish
+```ruby
+def publish
         self.is_published = true
         self.approved_by = current_user
         if self.created_at > Time.now - 7.days
@@ -53,20 +69,7 @@ Refactor
         redirect_to post_url(@post)
       end
     end
-
-Now we move the publish logic from controller into the model, create a publish method for Post model, then we just call the publish method in controller. It looks beautiful.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

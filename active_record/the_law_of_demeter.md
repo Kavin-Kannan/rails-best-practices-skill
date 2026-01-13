@@ -11,43 +11,39 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+According to the law of demeter, a model should only talk to its immediate association, don't talk to the association's association and association's property, it is a case of loose coupling.
 
-    class Invoice < ActiveRecord::Base
+## Why
+
+In this example, invoice model calls the association(user)'s property(name, address and cellphone), which violates the law of demeter. We should add some wrapper methods.
+
+class Invoice < ActiveRecord::Base
       belongs_to :user
+      delegate :name, :address, :cellphone, :to => :user, :prefix => true
+    end
+
+## Bad Example
+
+```erb
+belongs_to :user
     end
 
     <%= @invoice.user.name %>
     <%= @invoice.user.address %>
     <%= @invoice.user.cellphone %>
+```
 
-In this example, invoice model calls the association(user)'s property(name, address and cellphone), which violates the law of demeter. We should add some wrapper methods.
+## Good Example
 
-Refactor
--------
-
-    class Invoice < ActiveRecord::Base
-      belongs_to :user
+```erb
+belongs_to :user
       delegate :name, :address, :cellphone, :to => :user, :prefix => true
     end
 
     <%= @invoice.user_name %>
     <%= @invoice.user_address %>
     <%= @invoice.user_cellphone %>
-
-Luckily, rails provides a helper method delegate which utilizes the DSL way to generates the wrapper methods. Besides the loose coupling, delegate also prevents the error call method on nil object if you add option :allow_nil => true.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

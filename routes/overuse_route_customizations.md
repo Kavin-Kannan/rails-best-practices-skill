@@ -11,35 +11,28 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
-
-    map.resources :posts, :member => { :comments => :get,
-                                       :create_comment => :post,
-                                       :update_comment => :put,
-                                       :delete_comment => :delete }
-
-According to Roy Fieldingâ€™s doctoral thesis, we should use restful routes to represent the resource and its state. Use the default 7 actions(index, show, new, edit, create, update and destroy) without overusing route customizations. The solution to solve the overuse route customizations is to find another resources
-
-Refactor
---------
-
-    map.resources :posts do |post|
-      post.resources :comments
-    end
-
-So we use a new resources comments to avoid customization route create_comment, update_comment and delete_comment for resources post. Remember to use the default 7 actions for routes as possible as you can.
+According to Roy Fieldingâ€™s doctoral thesis, we should use restful routes to represent the resource and its state. Use the default 7 actions without overusing route customizations.
 
 ## Why
 
-[Reasons and benefits - to be extracted from article content]
+According to Roy Fieldingâ€™s doctoral thesis, we should use restful routes to represent the resource and its state. Use the default 7 actions(index, show, new, edit, create, update and destroy) without overusing route customizations. The solution to solve the overuse route customizations is to find another resources
+
+map.resources :posts do |post|
+      post.resources :comments
+    end
 
 ## Bad Example
 
-[Bad example - to be extracted from article content]
+:create_comment => :post,
+                                       :update_comment => :put,
+                                       :delete_comment => :delete }
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+```ruby
+post.resources :comments
+    end
+```
 
 ## Related Practices
 

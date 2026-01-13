@@ -11,22 +11,21 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+N+1 Queries is a serious database performance problem. Be careful of that situation! If you're not sure, I recommend you install http://github.com/flyerhzm/bullet plugin, which helps you reduce the number of queries with alerts (and growl).
 
-    # model
-    class User < ActieRecord::Base
-        has_one :car
-    end
-    -
-    class Car < ActiveRecord::Base
-        belongs_to :user
-    end
+## Why
 
-Bad Smell
----------
+When @users.each in view, it cause N+1 queries. (N is 20 in this case)
 
-    # your controller
+# your controller
     def index
+      @users = User.paginate( :include => :car, :page => params[:page], :per_page => 20 )
+    end
+
+## Bad Example
+
+```erb
+def index
       @users = User.paginate( :page => params[:page], :per_page => 20 )
     end
 
@@ -34,30 +33,15 @@ Bad Smell
     <% @users.each do |user| %>
        <%= user.car.name %>
     <% end %>
-
-When @users.each in view, it cause N+1 queries. (N is 20 in this case)
-
-Refactor
---------
-
-    # your controller
-    def index
-      @users = User.paginate( :include => :car, :page => params[:page], :per_page => 20 )
-    end
-
-Add :include into query, so the number of queries reduces to only 2.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
+```
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+```ruby
+def index
+      @users = User.paginate( :include => :car, :page => params[:page], :per_page => 20 )
+    end
+```
 
 ## Related Practices
 

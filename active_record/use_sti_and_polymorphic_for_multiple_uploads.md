@@ -10,78 +10,26 @@
 
 ## Description
 
-Use Single Table Inheritance (STI) and polymorphic models for handling multiple upload types efficiently. This approach promotes code reuse and simplifies the management of different asset types without creating separate tables for each type.
+This is a flexible and reusable solution for multiple uploads, using STI model to save all the uploaded assets in one "assets" table and using polymorphic model to reuse "Asset" model in different uploadable models.
 
 ## Why
 
-- Reduces code duplication
-- Simplifies asset management
-- Promotes code reuse
-- Makes it easier to add new upload types
-- Follows Rails conventions for handling similar but different models
+This is extracted from my answer of [How do you design your model for multiple upload?][1]
+
+I have built several rails applications, most of them allow user to upload assets, such as images and videos. It's easy if there is only one or two assets to upload, but it makes your code in a mess to deals with many uploading assets.
 
 ## Bad Example
 
-```ruby
-# Bad - separate models for each upload type
-class UserAvatar < ApplicationRecord
-  belongs_to :user
-  has_attached_file :image
-end
-
-class PostImage < ApplicationRecord
-  belongs_to :post
-  has_attached_file :image
-end
-
-class DocumentFile < ApplicationRecord
-  belongs_to :document
-  has_attached_file :file
-end
-```
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-```ruby
-# Good - use polymorphic association
-class Asset < ApplicationRecord
-  belongs_to :attachable, polymorphic: true
-  has_attached_file :file
-  
-  # Use STI for different asset types
-end
-
-class ImageAsset < Asset
-  # Image-specific logic
-  validates_attachment_content_type :file, content_type: /\Aimage\/.*\z/
-end
-
-class DocumentAsset < Asset
-  # Document-specific logic
-  validates_attachment_content_type :file, content_type: ['application/pdf']
-end
-
-# Usage
-class User < ApplicationRecord
-  has_many :assets, as: :attachable
-end
-
-class Post < ApplicationRecord
-  has_many :assets, as: :attachable
-end
-
-# Create assets
-user.assets.create(file: image_file, type: 'ImageAsset')
-post.assets.create(file: pdf_file, type: 'DocumentAsset')
-```
+[Code example - to be extracted from article content]
 
 ## Related Practices
 
-- Use namespaced models
-- Follow DRY principle
-- Move model logic into the model
+[Related practices - to be identified]
 
 ## Tags
 
-model, sti, polymorphic, associations, uploads
-
+model, upload

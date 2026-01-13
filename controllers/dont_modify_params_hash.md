@@ -12,46 +12,50 @@ The params hash contains all the data that was submitted from a request. If you 
 
 ## Why
 
-- The params hash is used throughout the request lifecycle
-- Modifying it directly affects all code that uses params later
-- Can cause bugs when filters or other code expect original params
-- Makes debugging difficult
+Supposing someone later would add code to the end of this action that needed params[:action] or params[:controller], they would have to refactor your code.
+
+def search
+       filter = params.except(:action, :controller)
+       @search = User.search(filter)
+       render "search"
+    end
 
 ## Bad Example
 
 ```ruby
-# Bad - modifies params directly
-def create
-  params[:user][:email].downcase!  # Modifies original params
-  @user = User.create(params[:user])
-  # Later code might not have access to original email
-end
+def search
+       params.except!(:action, :controller)
+       @search = User.search(params)
+       render "search"
+     end
 ```
 
 ## Good Example
 
 ```ruby
-# Good - copies params first
-def create
-  user_params = params[:user].dup
-  user_params[:email] = user_params[:email].downcase
-  @user = User.create(user_params)
-end
+def search
+       filter = params.except(:action, :controller)
+       @search = User.search(filter)
+       render "search"
+    end
 
-# Or use strong parameters (even better)
-def create
-  user_params = user_params.require(:user).permit(:email, :name)
-  user_params[:email] = user_params[:email].downcase
-  @user = User.create(user_params)
-end
+    def search
+      @search = User.search(search_params)
+      render "search"
+    end
+
+    private
+
+    def search_params
+      # params.except(:action, :controller)
+      params.permit(:user_id, :name)
+    end
 ```
 
 ## Related Practices
 
-- Use strong parameters
-- Keep controllers thin
+[Related practices - to be identified]
 
 ## Tags
 
-controller, params, strong_parameters
-
+controller, params

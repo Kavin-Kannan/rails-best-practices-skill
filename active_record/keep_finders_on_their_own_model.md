@@ -11,10 +11,20 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+According to the decoupling principle, model should do finders by itself, a model should not know too much about associations finders logic.
 
-    class Post < ActiveRecord::Base
+## Why
+
+According to the decoupling principle, model should do finders by itself, a model should not know too much about associations finders logic. In here, Post model handle the complex finder of comments, but this is not its job, we should move valid comments finder to the Comment model.
+
+class Post < ActiveRecord::Base
       has_many :comments
+    end
+
+## Bad Example
+
+```ruby
+has_many :comments
 
       def find_valid_comments
         self.comment.find(:all, :conditions => {:is_spam => false},
@@ -31,14 +41,12 @@ is a fact about Rails behavior and community knowledge.
         @comments = @post.find_valid_comments
       end
     end
+```
 
-According to the decoupling principle, model should do finders by itself, a model should not know too much about associations finders logic. In here, Post model handle the complex finder of comments, but this is not its job, we should move valid comments finder to the Comment model.
+## Good Example
 
-Refactor
---------
-
-    class Post < ActiveRecord::Base
-      has_many :comments
+```ruby
+has_many :comments
     end
 
     class Comment < ActiveRecord::Base
@@ -53,20 +61,7 @@ Refactor
         @comments = @post.comments.only_valid.limit(10)
       end
     end
-
-We move the valid comments finder from Post model to Comment model, and make it as named_scope. So the Post and Comment models are loose coupled now and much easier to extend.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

@@ -11,9 +11,7 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
-Some initial benchmarking showed up to 3 times faster rendering when render :collection was used.
-
-Thanks to Yehuda for this protip (sended via Twitter)
+Description to be added based on article content.
 
 ## Why
 
@@ -21,11 +19,11 @@ Thanks to Yehuda for this protip (sended via Twitter)
 
 ## Bad Example
 
-[Bad example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Related Practices
 

@@ -11,10 +11,21 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+Rails 2.3.4 provides db:seed task that is the best way to insert seed data for set up a new application.
 
-    class CreateRoles < ActiveRecord::Migration
-      def self.up
+## Why
+
+Before, we always insert data in migrations, which is not a good approach, it clutters up the migrations. The better way is to move all the data creations from migration files into seed.rb
+
+# db/seeds.rb (Rails 2.3.4)
+    ["admin", "author", "editor", "account"].each do |name|
+      Role.create!(:name => name)
+    end
+
+## Bad Example
+
+```ruby
+def self.up
         create_table "roles", :force => true do |t|
           t.string :name
         end
@@ -28,14 +39,12 @@ is a fact about Rails behavior and community knowledge.
         drop_table "roles"
       end
     end
+```
 
-Before, we always insert data in migrations, which is not a good approach, it clutters up the migrations. The better way is to move all the data creations from migration files into seed.rb
+## Good Example
 
-Refactor
---------
-
-    # db/seeds.rb (Rails 2.3.4)
-    ["admin", "author", "editor", "account"].each do |name|
+```ruby
+["admin", "author", "editor", "account"].each do |name|
       Role.create!(:name => name)
     end
 
@@ -53,20 +62,7 @@ Refactor
     end
 
     rake dev:setup
-
-That's it, all the seed data are concentrated in one file, it's easy to maintain.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

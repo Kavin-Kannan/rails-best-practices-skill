@@ -10,87 +10,46 @@
 
 ## Description
 
-You can use scope access to avoid checking permissions by comparing the owner of an object with current_user in the controller. Instead of manually checking ownership in controllers, use scopes or methods that automatically filter records based on the current user's access.
+You can use scope access to avoid checking the permission by comparing the owner of object with current_user in controller.
 
 ## Why
 
-- Reduces controller complexity
-- Encapsulates authorization logic in the model
-- Makes code more reusable and testable
-- Follows DRY principle
-- Centralizes permission checking logic
+In this example, we compare the user of post with current_user, if the condition returns false, do not allow user to edit the post. But it's too verbose to do this permission check for edit, update, destroy and etc. Let's use scope access to refactor.
+
+class PostsController < ApplicationController
+      def edit
+        # raise RecordNotFound exception (404 error) if not found
+        @post = current_user.posts.find(params[:id])
+      end
+    end
 
 ## Bad Example
 
 ```ruby
-# Bad - manual permission checking in controller
-class PostsController < ApplicationController
-  def show
-    @post = Post.find(params[:id])
-    unless @post.user_id == current_user.id || current_user.admin?
-      redirect_to posts_path, alert: "Not authorized"
-      return
+def edit
+        @post = Post.find(params[:id])
+        if @post.user != current_user
+          flash[:warning] = 'Access denied'
+          redirect_to posts_url
+        end
+      end
     end
-  end
-  
-  def update
-    @post = Post.find(params[:id])
-    unless @post.user_id == current_user.id
-      redirect_to posts_path, alert: "Not authorized"
-      return
-    end
-    @post.update(post_params)
-  end
-end
 ```
 
 ## Good Example
 
 ```ruby
-# Good - use scope access
-class Post < ApplicationRecord
-  belongs_to :user
-  
-  scope :accessible_by, ->(user) {
-    where(user: user).or(where(public: true))
-  }
-  
-  scope :editable_by, ->(user) {
-    where(user: user)
-  }
-  
-  def editable_by?(user)
-    user_id == user.id || user.admin?
-  end
-end
-
-class PostsController < ApplicationController
-  def show
-    @post = Post.accessible_by(current_user).find(params[:id])
-  rescue ActiveRecord::RecordNotFound
-    redirect_to posts_path, alert: "Not authorized"
-  end
-  
-  def update
-    @post = Post.editable_by(current_user).find(params[:id])
-    if @post.update(post_params)
-      redirect_to @post
-    else
-      render :edit
+def edit
+        # raise RecordNotFound exception (404 error) if not found
+        @post = current_user.posts.find(params[:id])
+      end
     end
-  rescue ActiveRecord::RecordNotFound
-    redirect_to posts_path, alert: "Not authorized"
-  end
-end
 ```
 
 ## Related Practices
 
-- Keep controllers thin
-- Move model logic into the model
-- Use strong parameters
+[Related practices - to be identified]
 
 ## Tags
 
-controller, authorization, scope, security
-
+controller

@@ -11,19 +11,19 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
-So it would be better to remove all tabs, and use 2 whitespaces instead.
+Using tabs can mess up the spacing since some IDE's use 4 spaces for a tab, while others use 2, and some people don't use tabs at all, a mix of tabs and spaces causes things to not line up in most cases.
 
 ## Why
 
-[Reasons and benefits - to be extracted from article content]
+Using tabs can mess up the spacing since some IDE's use 4 spaces for a tab, while others use 2, and some people don't use tabs at all, a mix of tabs and spaces causes things to not line up in most cases.
 
 ## Bad Example
 
-[Bad example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Related Practices
 

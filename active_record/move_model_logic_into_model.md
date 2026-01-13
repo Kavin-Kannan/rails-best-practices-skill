@@ -10,86 +10,70 @@
 
 ## Description
 
-In the MVC model, the controller should be simple, and business logic is the model's responsibility. We should move logic from the controller into the model. This follows the "Fat Model, Skinny Controller" principle and keeps concerns properly separated.
+In MVC model, controller should be simple, the business logic is model's responsibility. So we should move logic from controller into the model.
 
 ## Why
 
-- Controllers should handle HTTP requests/responses, not business logic
-- Models are the appropriate place for business rules and data manipulation
-- Makes code more testable and reusable
-- Follows MVC architecture principles
-- Reduces controller complexity
+In this example, PostsController wants to publish a post, first it finds a post, set post's attribute is_published and approved, and assigns the popular attribute according to the value of created_at, PostsController knows too much about the logic, it is not controller's responsibility, it should be handled by model.
+
+class Post < ActiveRecord::Base
+      def publish
+        self.is_published = true
+        self.approved_by = current_user
+        if self.created_at > Time.now - 7.days
+          self.popular = 100
+        else
+          self.popular = 0
+        end
+      end
+    end
 
 ## Bad Example
 
 ```ruby
-# Bad - business logic in controller
-class UsersController < ApplicationController
-  def update
-    @user = User.find(params[:id])
-    @user.name = params[:user][:name]
-    @user.email = params[:user][:email]
-    
-    # Business logic in controller
-    if @user.email_changed?
-      @user.email_verified = false
-      @user.send_verification_email
+def publish
+        @post = Post.find(params[:id])
+        @post.update_attribute(:is_published, true)
+        @post.approved_by = current_user
+        if @post.created_at > Time.now - 7.days
+          @post.popular = 100
+        else
+          @post.popular = 0
+        end
+
+        redirect_to post_url(@post)
+      end
     end
-    
-    if @user.save
-      redirect_to @user
-    else
-      render :edit
-    end
-  end
-end
 ```
 
 ## Good Example
 
 ```ruby
-# Good - business logic in model
-class User < ApplicationRecord
-  before_save :handle_email_change
-  
-  def update_email(new_email)
-    self.email = new_email
-    save
-  end
-  
-  private
-  
-  def handle_email_change
-    if email_changed? && !email_verified?
-      self.email_verified = false
-      send_verification_email
+def publish
+        self.is_published = true
+        self.approved_by = current_user
+        if self.created_at > Time.now - 7.days
+          self.popular = 100
+        else
+          self.popular = 0
+        end
+      end
     end
-  end
-  
-  def send_verification_email
-    UserMailer.verification_email(self).deliver_now
-  end
-end
 
-class UsersController < ApplicationController
-  def update
-    @user = User.find(params[:id])
-    if @user.update(user_params)
-      redirect_to @user
-    else
-      render :edit
+    class PostsController < ApplicationController
+      def publish
+        @post = Post.find(params[:id])
+        @post.publish
+
+        redirect_to post_url(@post)
+      end
     end
-  end
-end
 ```
 
 ## Related Practices
 
-- Keep controllers thin
-- Use model callbacks
-- Tell, don't ask
+[Related practices - to be identified]
 
 ## Tags
 
-controller, model, mvc, business_logic, architecture
-
+controller, model

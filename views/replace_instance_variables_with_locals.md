@@ -10,66 +10,35 @@
 
 ## Description
 
-Replace instance variables with local variables in partials. Pass local variables explicitly to partials instead of relying on instance variables. This makes partials more reusable, testable, and self-contained.
+In partial view, we can use the instance variable directly, but it may be confused and make it hard to reuse anywhere, because we don't know exactly which instance variable can be used, so use the local variable in partial with explicitly assignment.
 
 ## Why
 
-- Makes partials more reusable and independent
-- Improves testability of partials
-- Makes dependencies explicit
-- Reduces coupling between controllers and views
-- Makes code easier to understand and maintain
+In this example, the partial sidebar can use the instance variable @post, but we can't know what's the instance variable @post without checking the controller codes. Let's use the local variable instead.
+
+<%= render :partial => "sidebar", :locals => { :post => @post } %>
 
 ## Bad Example
 
-```ruby
-# Bad - using instance variables in partial
-# app/views/posts/_post.html.erb
-<div class="post">
-  <h2><%= @post.title %></h2>
-  <p><%= @post.body %></p>
-  <span>By <%= @post.user.name %></span>
-</div>
+```erb
+def show
+        @post = Post.find(params[:id])
+      end
+    end
 
-# app/views/posts/index.html.erb
-<% @posts.each do |post| %>
-  <%= render 'post' %>  # Relies on @post being set
-<% end %>
+    <%= render :partial => "sidebar" %>
 ```
 
 ## Good Example
 
-```ruby
-# Good - using local variables in partial
-# app/views/posts/_post.html.erb
-<div class="post">
-  <h2><%= post.title %></h2>
-  <p><%= post.body %></p>
-  <span>By <%= post.user.name %></span>
-</div>
-
-# app/views/posts/index.html.erb
-<% @posts.each do |post| %>
-  <%= render partial: 'post', locals: { post: post } %>
-<% end %>
-
-# Or using the shorthand
-<% @posts.each do |post| %>
-  <%= render 'post', post: post %>
-<% end %>
-
-# Can also be used in different contexts
-# app/views/users/show.html.erb
-<%= render partial: 'posts/post', locals: { post: @user.latest_post } %>
+```erb
+<%= render "sidebar", :post => @post %>
 ```
 
 ## Related Practices
 
-- Keep controllers thin
-- Follow DRY principle
-- Use partials effectively
+[Related practices - to be identified]
 
 ## Tags
 
-view, partial, local_variables, rails
-
+view

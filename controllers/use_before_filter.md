@@ -11,10 +11,19 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+Don't repeat yourself in controller, use before_filter to avoid duplicated codes.
 
-    class PostsController < ApplicationController
-      def show
+## Why
+
+In this example, the first code in action show, edit, update and destroy are the same, we hate the duplicated code, use before_filter  to avoid.
+
+class PostsController < ApplicationController
+      before_filter :find_post, :only => [:show, :edit, :update, :destroy]
+
+## Bad Example
+
+```ruby
+def show
         @post = current_user.posts.find(params[:id])
       end
 
@@ -32,14 +41,12 @@ is a fact about Rails behavior and community knowledge.
         @post.destroy
       end
     end
+```
 
-In this example, the first code in action show, edit, update and destroy are the same, we hate the duplicated code, use before_filter  to avoid.
+## Good Example
 
-Refactor
---------
-
-    class PostsController < ApplicationController
-      before_filter :find_post, :only => [:show, :edit, :update, :destroy]
+```ruby
+before_filter :find_post, :only => [:show, :edit, :update, :destroy]
 
       def update
         @post.update_attributes(params[:post])
@@ -54,22 +61,7 @@ Refactor
           @post = current_user.posts.find(params[:id])
         end
     end
-
-As you see, all the post finders are removed from actions, and there is only one finder in the before_filter. Keep in mind that don't repeat yourself(DRY).
-
-**updated**: in rails 4 or newer versions, you should use before_action instead of before_filter.
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

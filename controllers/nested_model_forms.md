@@ -11,10 +11,21 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
----------
+Use accepts_nested_attributes_for to make nested model forms much easier, this feature is provided by rails 2.3
 
-    class Product < ActiveRecord::Base
+## Why
+
+Product and Detail models are one-to-one association, we want to create a product with a new manufacturer. In this example, we create a product and a detail object, and associate them in a transaction. But why we do the complex creation in the controller, Product model should take charge of creating a detail.
+
+class Product < ActiveRecord::Base
       has_one :detail
+      accepts_nested_attributes_for :detail
+    end
+
+## Bad Example
+
+```erb
+has_one :detail
     end
 
     class Detail < ActiveRecord::Base
@@ -40,14 +51,12 @@ is a fact about Rails behavior and community knowledge.
         end
       end
     end
+```
 
-Product and Detail models are one-to-one association, we want to create a product with a new manufacturer. In this example, we create a product and a detail object, and associate them in a transaction. But why we do the complex creation in the controller, Product model should take charge of creating a detail.
+## Good Example
 
-Refactor
---------
-
-    class Product < ActiveRecord::Base
-      has_one :detail
+```erb
+has_one :detail
       accepts_nested_attributes_for :detail
     end
 
@@ -65,10 +74,6 @@ Refactor
       end
     end
 
-We add the accepts_nested_attributes_for in Product model, so Product model can handle the creation of Detail model. That's so cool!
-
-And we can also use accepts_nested_attributes_for to simplify the one-to-many association creation.
-
     class Project < ActiveRecord::Base
       has_many :tasks
       accepts_nested_attributes_for :tasks
@@ -84,20 +89,7 @@ And we can also use accepts_nested_attributes_for to simplify the one-to-many as
         <%= tasks_form.text_field :name %>
       <% end %>
     <% end %>
-
-Thanks rails for providing so awesome method!
-
-## Why
-
-[Reasons and benefits - to be extracted from article content]
-
-## Bad Example
-
-[Bad example - to be extracted from article content]
-
-## Good Example
-
-[Good example - to be extracted from article content]
+```
 
 ## Related Practices
 

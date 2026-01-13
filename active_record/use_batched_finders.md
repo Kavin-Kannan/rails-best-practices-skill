@@ -10,55 +10,28 @@
 
 ## Description
 
-For large datasets, use batched finders like `find_each` or `find_in_batches` instead of loading all records into memory at once. These methods process records in batches, reducing memory usage and improving performance.
+If you want to do a large data query such as finding all the 10,000,000 users to send email to them, you should use batched finder to avoid eating too much memory.
 
 ## Why
 
-- Prevents loading thousands of records into memory at once
-- Reduces memory footprint for large datasets
-- Improves application performance
-- Prevents timeouts on large queries
-- More efficient for processing large collections
+If you want to do a large data query such as finding all the 10,000,000 users to send email to them, you should use batched finder to avoid eating too much memory.
 
 ## Bad Example
 
-```ruby
-# Bad - loads all records into memory
-User.all.each do |user|
-  user.send_newsletter
-end
-
-# This can cause memory issues with thousands of users
-```
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-```ruby
-# Good - uses batched finder
-User.find_each do |user|
-  user.send_newsletter
-end
-
-# Or with custom batch size
-User.find_each(batch_size: 100) do |user|
-  user.send_newsletter
-end
-
-# Or use find_in_batches for more control
-User.find_in_batches(batch_size: 500) do |batch|
-  batch.each do |user|
-    user.send_newsletter
-  end
-end
-```
+[Code example - to be extracted from article content]
 
 ## Related Practices
 
-- Avoid N+1 queries
-- Use appropriate eager loading
-- Monitor query performance
+- batch_size => 5000) do |users|
+      users.each { |user| NewsLetter.weekly_deliver(user) }
+    end
+
+This method is very useful for large data query, saving your memory and time.
 
 ## Tags
 
-active_record, performance, query, batch, memory
-
+model, performance, task

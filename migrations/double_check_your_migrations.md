@@ -11,28 +11,19 @@ is a fact about Rails behavior and community knowledge.
 
 ## Description
 
-When I create a new migration, I like to do a little sanity check to be sure it works on both ways and it's free of typos or other errors. I just mean:
-
-    rake db:migrate
-    rake db:rollback
-    rake db:migrate
-
-Or better and simpler:
-
-    rake db:migrate
-    rake db:migrate:redo
+When you generate a new migration, try it forwards and backwards to ensure it has no errors
 
 ## Why
 
-[Reasons and benefits - to be extracted from article content]
+When you generate a new migration, try it forwards and backwards to ensure it has no errors
 
 ## Bad Example
 
-[Bad example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Good Example
 
-[Good example - to be extracted from article content]
+[Code example - to be extracted from article content]
 
 ## Related Practices
 

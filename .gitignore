@@ -27,3 +27,5 @@ Thumbs.db
 .env.local
 .env.*.local
 
+.gitignore
+__pycache__/

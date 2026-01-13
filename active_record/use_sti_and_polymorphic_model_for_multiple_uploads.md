@@ -1,0 +1,164 @@
+# Use STI and polymorphic model for multiple uploads
+
+**Concept Source**: Based on practices from [rails-bestpractices.com](https://rails-bestpractices.com/posts/2010/08/18/use-sti-and-polymorphic-model-for-multiple-uploads/)
+
+**Original Article Date**: 18 Aug 2010
+
+**Original Author**: Richard Huang
+
+**Note**: This practice is rewritten in our own words based on the concept. The practice itself 
+is a fact about Rails behavior and community knowledge.
+
+## Description
+
+I have built several rails applications, most of them allow user to upload assets, such as images and videos. It's easy if there is only one or two assets to upload, but it makes your code in a mess to deals with many uploading assets.
+
+Here I give you a flexible and reusable solution for multiple uploads by using STI and polymorphic model, the solution use paperclip for uploading, it's just an example, you can use other ways for uploading.
+
+Image you are dealing with a system that allow user to upload different kinds of assets, for example, user can upload many images and a video for a Post, upload a logo for a Site, and upload many images for a Question. How do you design the models for such system?
+
+I always use STI and polymorphic model because I save all the uploaded assets in assets table and reuse the Asset model.
+
+For this case, I will define the Asset models as follows
+
+    # app/models/asset.rb
+    class Asset < ActiveRecord::Base
+      belongs_to :assetable, :polymorphic => true
+      delegate :url, :to => :attachment
+    end
+
+    # app/models/post/video.rb
+    class Post::Video < Asset
+      has_attached_file :attachment, :processors => [:flash], :styles => {:default => ["400x300>", "flv"]}
+    end
+
+    # app/models/post/image.rb
+    class Post::Image < Asset
+      has_attached_file :attachment, :styles => { :small => "200x150>", :large => "400x300>" }
+    end
+
+    # app/models/site/logo.rb
+    class Site::Logo < Asset
+      has_attached_file :attachment, :styles => { :default => "64x64>" }
+    end
+
+    # app/models/question/image.rb
+    class Question::Image < Asset
+      has_attached_file :attachment, :styles => { :small => "200x150>", :large => "400x300>" }
+    end
+
+As you seen, all the uploaded assets (including video and images of post, logo of site and images of question) are saved in "assets" table by STI model. The video upload is not supported by paperclip, you should define your own processor to process the video. The assets table definition is like
+
+    create_table :assets, :force => true do |t|
+      t.string   :type
+      t.integer  :assetable_id
+      t.string   :assetable_type
+      t.string   :attachment_file_name
+      t.string   :attachment_content_type
+      t.integer  :attachment_file_size
+      t.datetime :attachment_updated_at
+    end
+
+The column type is for STI, so you can save Post::Video, Post::Image, Site::Logo and Question::Image in one assets table, and the assetable_id and assetable_type are for polymorphic, so you can reuse the "Asset" model in different uploadable models, here are Post, Site and Question.
+
+So the relationships between asset and post, site, question are polymorphic as follow
+
+    # app/models/post.rb
+    class Post < ActiveRecord::Base
+      has_one :video, :as => :assetable, :class_name => "Post::Video", :dependent => :destroy
+      has_many :images, :as => :assetable, :class_name => "Post::Image", :dependent => :destroy
+
+      accepts_nested_attributes_for :video, :images
+    end
+
+    # app/models/site.rb
+    class Site < ActiveRecord::Base
+      has_one :logo, :as => :assetable, :class_name => "Site::Logo", :dependent => :destroy
+
+      accepts_nested_attributes_for :logo
+    end
+
+    # app/models/question.rb
+    class Question < ActiveRecord::Base
+      has_many :images, :as => :assetable, :class_name => "Question::Image", :dependent => :destroy
+
+      accepts_nested_attributes_for :images
+    end
+
+Be attention that I add the accepts_nested_attributes_for for models who needs to upload assets so that I can easily to create or update object and assets with nested form.
+
+    <%= form_for @post, :html => {:multipart => true} do |form| %>
+      <p>
+        <%= form.label :name %>
+        <%= form.text_field :name %>
+      </p>
+      <%= form.fields_for :video do |video_form| %>
+        <p>
+          <%= video_form.label :video %>
+          <%= video_form.file_field :attachment %>
+        </p>
+      <% end %>
+      <%= form.fields_for :images do |image_form| %>
+        <p>
+          <%= image_form.label :image %>
+          <%= image_form.file_field :attachment %>
+        </p>
+      <% end %>
+      <p>
+        <%= form.submit %>
+      </p>
+    <% end %>
+
+Before you handle the form, be sure you have build assets objects, such as build a logo for post object and build 4 images for post object.
+
+    def new
+      @post = Post.new
+      @post.build_video
+      4.times do
+        @post.images.build
+      end
+    end
+
+Then you can save the post object with uploaded assets as normal
+
+    def create
+      @post = Post.new(params[:post])
+      if @post.save
+        redirect_to post_path(@post)
+      else
+        render :action => :new
+      end
+    end
+
+Here is the way to display the images for post.
+
+    <%- @post.images.each do |image| %>
+      <%= image_tag image.url(:small) %>
+    <% end %>
+
+This is a flexible and reusable solution.
+
+Updated: thanks @reu for suggesting me to add a delegate url to attachment in Asset model.
+
+
+  [1]: http://rails-bestpractices.com/questions/7-how-do-you-design-your-model-for-multiple-upload
+
+## Why
+
+[Reasons and benefits - to be extracted from article content]
+
+## Bad Example
+
+[Bad example - to be extracted from article content]
+
+## Good Example
+
+[Good example - to be extracted from article content]
+
+## Related Practices
+
+[Related practices - to be identified]
+
+## Tags
+
+model, upload

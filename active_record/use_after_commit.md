@@ -1,0 +1,144 @@
+# use after_commit
+
+**Concept Source**: Based on practices from [rails-bestpractices.com](https://rails-bestpractices.com/posts/2012/05/02/use-after_commit/)
+
+**Original Article Date**: 02 May 2012
+
+**Original Author**: Richard Huang
+
+**Note**: This practice is rewritten in our own words based on the concept. The practice itself 
+is a fact about Rails behavior and community knowledge.
+
+## Description
+
+A relational database, like mysql, provides transactions to wrap several operations in one unit, make them all pass or all fail. All isolation levels except READ UNCOMMITTED don't allow read data changes until they are committed in other transaction. If you don't realize it, you probably introduce some unexpected errors.
+
+## Why
+
+[Reasons and benefits - to be extracted from article content]
+
+## Bad Example
+
+```ruby
+It's common to generate a background job to send emails, tweets or post to facebook wall, like
+
+    class Notification < ActiveRecord::Base
+      after_create :asyns_send_notification
+
+      def async_send_notification
+        NotificationWorker.async_send_notification({:notification_id => id})
+      end
+    end
+
+    class NotificationWorker < Workling::Base
+      def send_notification(params)
+        notification = Notification.find(params[:notification_id])
+        user = notification.user
+        # send notification to user's friends by email
+      end
+    end
+
+It looks fine, every time it creates a notification, generates an asynchronous worker, assigns notification_id to the worker, in the worker it finds the notification by id, then sends notification by email.
+
+You won't see any issue in development, as local db can commit fast. But in production server, db traffic might be huge, worker probably finish faster than transaction commit. e.g.
+
+<table>
+  <thead>
+    <tr>
+      <th>main process</th>
+      <th>worker process</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>BEGIN</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>INSERT INTO notifications(message, user_id) values('notification message', 1)</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td># return id 10 for newly-created notification</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>SELECT * FROM notifications WHERE id = 10</td>
+    </tr>
+    <tr>
+      <td>COMMIT</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+In this case, the worker process query the newly-created notification before main process commits the transaction, it will raise NotFoundError, because transaction in worker process can't read uncommitted notification from transaction in main process.
+
+Refactor
+--------
+
+So we should tell activerecord to generate notification worker after notification insertion transaction committed.
+
+    class Notification < ActiveRecord::Base
+      after_commit :asyns_send_notification, :on => :create
+
+      def async_send_notification
+        NotificationWorker.async_send_notification({:notification_id => id})
+      end
+    end
+
+Now the transactions order becomes
+
+<table border="1">
+  <thead>
+    <tr>
+      <th>main process</th>
+      <th>worker process</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>BEGIN</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>INSERT INTO notifications(message, user_id) values('notification message', 1)</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td># return id 10 for newly-created notification</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>COMMIT</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>SELECT * FROM notifications WHERE id = 10</td>
+    </tr>
+  </tbody>
+</table>
+
+Worker process won't receive NotFoundErrors any more.
+
+For those callbacks that no need to execute in one transaction, you should always use after_commit to avoid unexpected errors.
+
+after_commit is introduced from rails 3, if you use rails 2, please check out [after_commit][1] gem instead.
+
+
+  [1]: https://rubygems.org/gems/after_commit
+```
+
+## Good Example
+
+[Good example - to be extracted from article content]
+
+## Related Practices
+
+[Related practices - to be identified]
+
+## Tags
+
+model

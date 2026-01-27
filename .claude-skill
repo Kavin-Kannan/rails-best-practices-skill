@@ -2,7 +2,7 @@
   "name": "rails-best-practices",
   "version": "1.0.0",
   "description": "Rails best practices skill - Comprehensive best practices for reviewing, analyzing, and generating Ruby on Rails code",
-  "author": "Your Name",
+  "author": "Kavin Kannan",
   "repository": "https://github.com/yourusername/rails-best-practices-skill",
   "categories": ["code-review", "code-generation", "coding", "rails", "ruby", "best-practices"],
   "tags": ["code-review", "code-generation", "rails", "ruby", "best-practices", "refactoring", "code-analysis", "ruby-on-rails"],
